@@ -1,84 +1,47 @@
-# Declarative Azure Virtual Network Provisioning with Terraform
+# Provisioning an Azure Virtual Network with Terraform
 
-Documentation covering the declarative provisioning of an Azure Virtual Network and subnet using HashiCorp Terraform, provider configuration, execution workflow, and portal inventory verification in the East US region.
+## Objective
 
----
+Define an Azure virtual network and subnet declaratively with Terraform, initialize the working directory, and apply the configuration to create the resources in East US.
 
-## 1. Architecture & Provisioned Resources
+## Resources Created
 
-### Core Infrastructure Summary
+- Virtual network `myVNet` in East US with address space `10.0.0.0/16`
+- Subnet `mySubnet` with address prefix `10.0.1.0/24`
+- Terraform configuration in `main.tf` using the `azurerm` provider version 3.0.0
 
-| Resource | Resource Name | Address CIDR | Region |
-| :--- | :--- | :--- | :--- |
-| **Virtual Network** | `myVNet` | `10.0.0.0/16` | East US |
-| **Subnet** | `mySubnet` | `10.0.1.0/24` | East US |
+## Implementation
 
----
+### 1. Write the Terraform configuration
 
-### Resource Inventory Validation
+Wrote `main.tf` with the `azurerm` provider, a virtual network resource for `myVNet` with address space `10.0.0.0/16` in East US, and a subnet resource for `mySubnet` with address prefix `10.0.1.0/24`.
 
-![Resource Group Inventory](resources.png)
+![Terraform configuration](images/01-terraform-configuration.png)
 
-*Resource group overview confirming the provisioned Virtual Network.*
+### 2. Initialize Terraform
 
----
+Ran `terraform init` in Azure Cloud Shell to download the `azurerm` provider and prepare the working directory.
 
-## 2. Step-by-Step Implementation
+![Terraform init](images/02-terraform-init.png)
 
-### Step 1: Define Terraform Configuration
+### 3. Apply the configuration
 
-Authored the declarative infrastructure configuration in `main.tf` utilizing the HashiCorp `azurerm` provider (version `3.0.0`), specifying the target resource group, location, virtual network address space, and subnet prefix.
+Ran `terraform apply` and approved the execution plan, which created the virtual network and subnet.
 
-* **Configuration File:** `main.tf`
-* **Provider:** `azurerm` (~> `3.0.0`)
-* **Virtual Network Name:** `myVNet` (`10.0.0.0/16`)
-* **Subnet Name:** `mySubnet` (`10.0.1.0/24`)
+![Terraform apply](images/03-terraform-apply.png)
 
-![Terraform Configuration File](terraform-file.png)
+![Terraform apply output](images/04-terraform-apply-output.png)
 
-*Reviewing provider settings, virtual network specifications, and subnet block in main.tf.*
+## Validation
 
----
+The apply output showed a plan of 2 to add, 0 to change, and 0 to destroy, and finished with Apply complete and 2 resources added. The resource group in the Azure Portal showed `myVNet` created in East US.
 
-### Step 2: Initialize Terraform Working Directory
+![Resource group resources](images/05-resource-group-resources.png)
 
-Executed initialization within Azure Cloud Shell to download and cache the necessary `azurerm` provider plugins and set up the local backend state environment.
+## Key Learnings
 
-* **Execution Command:** `terraform init`
-* **Target Environment:** Azure Cloud Shell (Bash)
-
-![Initialize Terraform](init-terraform.png)
-
-*Initializing the Terraform working directory to download provider dependencies.*
-
----
-
-### Step 3: Plan and Apply Infrastructure Deployment
-
-Triggered the deployment run via `terraform apply`, validated the execution plan showing 2 resources scheduled for creation, approved the action, and confirmed successful state persistence.
-
-* **Execution Plan:** 2 to add, 0 to change, 0 to destroy
-* **Created Resources:** `azurerm_virtual_network.vnet`, `azurerm_subnet.subnet`
-* **Application Status:** Apply complete (Resources: 2 added)
-
-![Apply Terraform Execution](terraform-apply.png)
-
-*Execution run of terraform apply generating execution plan.*
-
-![Validate Deployment Output](validation-deployment.png)
-
-*Reviewing plan output, confirming approval, and validating resource creation.*
-
----
-
-### Step 4: Verify Provisioned Resources in Azure Portal
-
-Inspected the target resource group within the Azure Portal to confirm that `myVNet` and its underlying subnet `mySubnet` were created and active in the East US region.
-
-* **Provisioned VNet:** `myVNet`
-* **Location:** East US
-* **Associated Subnet:** `mySubnet` (`10.0.1.0/24`)
-
-![Verify Resource in Portal](resources.png)
-
-*Validating the presence and health of myVNet inside the Azure Portal resource group.*
+- Writing Terraform configuration for Azure virtual networks and subnets
+- Configuring the `azurerm` provider
+- Initializing a Terraform working directory with `terraform init`
+- Reviewing and approving a Terraform execution plan with `terraform apply`
+- Verifying provisioned resources in the Azure Portal
